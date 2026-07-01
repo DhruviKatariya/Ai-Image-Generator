@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✨ Cloudflare AI Image Generator</title>
+  <style>
+    /* ----- global reset & base ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .card {
+      max-width: 1280px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border-radius: 2.5rem;
+      padding: 2.5rem 2.8rem;
+      box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.15),
+                  0 10px 20px -10px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      transition: all 0.2s ease;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      background: linear-gradient(145deg, #0b1e33, #1d3b5c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h1::after {
+      content: "⚡";
+      font-size: 2rem;
+      background: none;
+      -webkit-text-fill-color: initial;
+      color: #f5a623;
+    }
+
+    .subhead {
+      color: #4a5b6e;
+      font-size: 1rem;
+      font-weight: 400;
+      margin-bottom: 2rem;
+      border-left: 4px solid #d0dae8;
+      padding-left: 1rem;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 0 12px 12px 0;
+    }
+
+    /* ----- form ----- */
+    .form-wrapper {
+      background: white;
+      padding: 0.4rem 0.4rem 0.4rem 1.8rem;
+      border-radius: 60px;
+      box-shadow: 0 8px 20px -8px rgba(0, 20, 40, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #e2eaf2;
+      transition: 0.2s;
+    }
+
+    .form-wrapper:focus-within {
+      border-color: #3b6eff;
+      box-shadow: 0 8px 20px -6px rgba(59, 110, 255, 0.2);
+    }
+
+    .form-wrapper input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 1.05rem;
+      padding: 0.9rem 0.5rem 0.9rem 0;
+      background: transparent;
+      color: #1a2634;
+      font-weight: 450;
+      min-width: 150px;
+    }
+
+    .form-wrapper input::placeholder {
+      color: #9aabbf;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    .form-wrapper button {
+      background: #1d2b3f;
+      border: none;
+      color: white;
+      font-weight: 550;
+      font-size: 1rem;
+      padding: 0.85rem 2.4rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s;
+      letter-spacing: 0.3px;
+      box-shadow: 0 6px 12px -6px rgba(0, 20, 40, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .form-wrapper button:hover {
+      background: #0f1a2b;
+      transform: scale(1.01);
+      box-shadow: 0 10px 18px -8px rgba(0, 20, 40, 0.25);
+    }
+
+    .form-wrapper button:active {
+      transform: scale(0.97);
+    }
+
+    /* ----- enhanced prompt (textarea) ----- */
+    .prompt-section {
+      margin-top: 2.5rem;
+    }
+
+    .prompt-section h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1b2b3f;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 0.5rem;
+    }
+
+    .prompt-section h3::before {
+      content: "✨";
+      font-weight: 300;
+    }
+
+    .prompt-section textarea {
+      width: 100%;
+      border-radius: 20px;
+      border: 1px solid #dde6f0;
+      padding: 1.2rem 1.5rem;
+      font-size: 0.98rem;
+      font-family: 'Inter', monospace;
+      background: #f2f6fc;
+      color: #1a2a3e;
+      resize: vertical;
+      transition: 0.2s;
+      line-height: 1.6;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .prompt-section textarea:focus {
+      outline: none;
+      border-color: #3b6eff;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(59, 110, 255, 0.08);
+    }
+
+    /* ----- gallery ----- */
+    .gallery-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 2.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .gallery-header h2 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #0b1f31;
+      letter-spacing: -0.02em;
+    }
+
+    .gallery-header span {
+      background: #eef3fa;
+      padding: 0.25rem 1rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #1d3b5c;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.8rem;
+      margin-top: 0.2rem;
+    }
+
+    .gallery-item {
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 10px 24px -10px rgba(0, 20, 30, 0.08);
+      transition: 0.25s ease;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(2px);
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 36px -14px rgba(0, 20, 40, 0.18);
+      border-color: #cbdae9;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: auto;
+      display: block;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      background: #eef2f7;
+      transition: 0.3s;
+    }
+
+    .gallery-item .image-label {
+      padding: 0.7rem 0.9rem 0.9rem;
+      font-size: 0.8rem;
+      color: #4a637e;
+      background: white;
+      border-top: 1px solid #ecf2f9;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gallery-item .image-label i {
+      font-style: normal;
+      background: #eef3fa;
+      padding: 2px 10px;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #1d3a5a;
+    }
+
+    /* ----- loader overlay (refined) ----- */
+    .loader-container {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 20, 35, 0.7);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: white;
+      font-size: 1.3rem;
+      font-weight: 450;
+      letter-spacing: 0.2px;
+    }
+
+    .loader-container .loader-box {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2.8rem 3.5rem;
+      border-radius: 60px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+      box-shadow: 0 40px 70px -20px rgba(0,0,0,0.5);
+    }
+
+    .loader {
+      width: 56px;
+      height: 56px;
+      border: 5px solid rgba(255, 255, 255, 0.25);
+      border-top: 5px solid #ffffff;
+      border-radius: 50%;
+      animation: spin 0.9s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .loader-container p {
+      margin: 0;
+      font-weight: 450;
+      opacity: 0.95;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .loader-container p::after {
+      content: "⋯";
+      animation: dots 1.4s steps(4) infinite;
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    @keyframes dots {
+      0% { content: ""; }
+      25% { content: "."; }
+      50% { content: ".."; }
+      75% { content: "..."; }
+    }
+
+    /* ----- empty state (no images) ----- */
+    .empty-state {
+      text-align: center;
+      margin: 4rem 0 1.5rem;
+      color: #667e99;
+      background: #f0f5fb;
+      padding: 2.5rem 1.5rem;
+      border-radius: 40px;
+      border: 1px dashed #c6d7ea;
+    }
+
+    /* responsive */
+    @media (max-width: 700px) {
+      .card { padding: 1.8rem 1.2rem; }
+      h1 { font-size: 1.8rem; }
+      .form-wrapper {
+        flex-wrap: wrap;
+        background: transparent;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        gap: 10px;
+        border-radius: 0;
+      }
+      .form-wrapper input {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 60px;
+        border: 1px solid #dde6f0;
+        width: 100%;
+      }
+      .form-wrapper button {
+        width: 100%;
+        justify-content: center;
+        padding: 1rem;
+        border-radius: 60px;
+      }
+      .gallery { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .gallery { grid-template-columns: 1fr; }
+      .loader-container .loader-box { padding: 2rem 1.5rem; }
+    }
+
+    /* little extra polish */
+    .credit-note {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: #8a9eb3;
+      text-align: right;
+      border-top: 1px solid #e6edf6;
+      padding-top: 1rem;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <h1> AI Image Generator</h1>
+  <div class="subhead">Image Generator · enhanced prompt &amp; gallery</div>
+
+  <!-- form -->
+  <form method="POST" id="generateForm" class="form-wrapper">
+    {% csrf_token %}
+    <input
+      type="text"
+      name="prompt"
+      placeholder="Describe your vision …"
+      required
+      autofocus
+    >
+    <button type="submit">
+      <span>Generate</span>
+      <span style="font-size:1.2rem; line-height:1;">→</span>
+    </button>
+  </form>
+
+  <!-- improved prompt section -->
+  {% if improved_prompt %}
+  <div class="prompt-section">
+    <h3>Enhanced prompt</h3>
+    <textarea rows="5" readonly>{{ improved_prompt }}</textarea>
+  </div>
+  {% endif %}
+
+  <!-- gallery -->
+  {% if images %}
+  <div class="gallery-header">
+    <h2>🎨 Generated images</h2>
+    <span>{{ images|length }}</span>
+  </div>
+  <div class="gallery">
+    {% for image in images %}
+    <div class="gallery-item">
+      <img src="{{ image }}" alt="AI generated image" loading="lazy">
+      <div class="image-label">
+        <span>🖼️</span>
+        <span>#{{ forloop.counter }}</span>
+        <i>✨ AI</i>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <!-- subtle empty state (only if no images and no improved prompt to avoid clutter) -->
+  {% if not improved_prompt %}
+  <div class="empty-state">
+    <p style="font-size:1.1rem; font-weight:450;">✨ Your generated images will appear here</p>
+    <p style="font-size:0.9rem; margin-top:0.3rem;">Enter a prompt and click Generate</p>
+  </div>
+  {% endif %}
+  {% endif %}
+
+  <div class="credit-note">⚡ Cloudflare AI · instant imagination</div>
+</div>
+
+<!-- loader overlay -->
+<div id="loader" class="loader-container">
+  <div class="loader-box">
+    <div class="loader"></div>
+    <p>Generating</p>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const form = document.getElementById('generateForm');
+    const loader = document.getElementById('loader');
+
+    if (form) {
+      form.addEventListener('submit', function() {
+        // show loader with smooth transition
+        loader.style.display = 'flex';
+        // small extra: ensure it's visible even if browser stalls
+        requestAnimationFrame(() => {
+          loader.style.opacity = '1';
+        });
+      });
+    }
+
+    // (optional) hide loader if user navigates back – but not needed.
+    // Keep it visible until page reloads.
+  })();
+</script>
+
+<!-- ensure csrf token is rendered (Django style) but no change to logic -->
+</body>
+</html>

@@ -210,9 +210,9 @@ http://127.0.0.1:8000/
 
 Python & Django Developer
 
-GitHub: https://github.com/YOUR_USERNAME
+GitHub: https://github.com/DhruviKatariya
 
-LinkedIn: https://www.linkedin.com/in/YOUR_PROFILE
+
 
 ---
 
